@@ -23,6 +23,7 @@ export function makeUser(id: number, role: Role, extra: Partial<User> = {}): Use
 }
 
 export interface FakeState {
+  profilePhotos: Record<number,string>
   users: User[]
   branches: Branch[]
   units: Unit[]
@@ -44,6 +45,7 @@ export function freshState(): FakeState {
     { id: 2, name: 'Litre', symbol: 'l' },
   ]
   return {
+    profilePhotos: {},
     users: [
       makeUser(1, 'ADMIN', { name: 'Ada Admin', email: 'admin@example.test' }),
       makeUser(2, 'BRANCH_STAFF', { name: 'Sam Staff', email: 'staff@example.test' }),
@@ -95,6 +97,11 @@ function route(state: FakeState, method: string, path: string, params: Record<st
   const role = caller.role
 
   if (method === 'GET' && path === '/api/users/me') return ok(caller)
+  if (path === '/api/users/me/photo') {
+    if(method==='GET') return ok({ dataUrl: state.profilePhotos[caller.id] ?? null })
+    if(method==='PUT') { if(!body?.dataUrl?.startsWith('data:image/jpeg;base64,')) return problem(422,'Invalid photo','Choose a JPEG photo.'); state.profilePhotos[caller.id]=body.dataUrl; return ok({dataUrl:body.dataUrl}) }
+    if(method==='DELETE') { delete state.profilePhotos[caller.id]; return ok(undefined,204) }
+  }
   if (method === 'GET' && path === '/api/ingredient-requests') {
     if (!['ADMIN', 'BRANCH_STAFF', 'CENTRAL_OFFICE_STAFF', 'WAREHOUSE_MANAGER'].includes(role)) return forbidden()
     return ok(role === 'BRANCH_STAFF' ? state.ingredientRequests.filter((request) => request.branchId === caller.branchId) : state.ingredientRequests)

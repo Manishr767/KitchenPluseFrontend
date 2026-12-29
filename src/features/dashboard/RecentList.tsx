@@ -57,12 +57,9 @@ export function RecentList({
           {rows.map((row) => (
             <li key={row.id}>
               <Link to={row.to} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-gray-50">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-md border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-700" aria-hidden="true">{row.title.charAt(0).toUpperCase()}</span>
-                  <div className="min-w-0">
+                <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-gray-900">{row.title}</p>
                   <p className="truncate text-xs text-gray-500">{row.subtitle}</p>
-                  </div>
                 </div>
                 <p className="tabular shrink-0 text-xs text-gray-500">{row.meta}</p>
               </Link>
