@@ -69,7 +69,7 @@ export function ApprovalsPage() {
       <PageHeader title="Approvals" description="Review ingredient requests submitted by branches and approve the quantities the warehouse should prepare." />
       {requests.isLoading || ingredients.isLoading ? <Card><p className="text-sm text-gray-500">Loading requests…</p></Card> : requests.isError ? <Card><p className="text-sm text-red-700">{errorMessage(requests.error)}</p><Button className="mt-3" variant="secondary" onClick={() => requests.refetch()}>Try again</Button></Card> : ingredients.isError ? <Card><p className="text-sm text-red-700">{errorMessage(ingredients.error)}</p><Button className="mt-3" variant="secondary" onClick={() => ingredients.refetch()}>Try again</Button></Card> : (
         <>
-          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5" aria-label="Filter approval statuses">
+          <div className="kp-status-strip kp-status-strip--standalone mb-5" aria-label="Filter approval statuses">
             {statusTabs.map(({id,label,tone,icon:Icon})=><button key={id} aria-pressed={filter===id} data-tone={tone} type="button" onClick={()=>setFilter(id)} className="kp-status-tile text-left">
               <span className="kp-tile-icon"><Icon size={18}/></span><span className="kp-tile-label">{label}</span><span className="kp-tile-value">{id==='all'?pending.length+reviewed.length:id==='SUBMITTED'?pending.length:reviewed.filter(r=>r.status===id).length}</span>
             </button>)}
