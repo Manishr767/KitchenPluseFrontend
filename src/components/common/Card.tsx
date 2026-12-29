@@ -16,9 +16,9 @@ export function Card({
   padded?: boolean
 }) {
   return (
-    <section className={`kp-surface min-w-0 rounded-xl border border-gray-200 bg-white ${className}`}>
+    <section className={`kp-surface min-w-0 rounded-lg border border-gray-200 bg-white ${className}`}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-3.5">
           <div>
             {title && <h2 className="text-[16px] font-semibold tracking-tight text-gray-900">{title}</h2>}
             {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}

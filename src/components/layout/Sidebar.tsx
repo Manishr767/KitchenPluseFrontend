@@ -20,14 +20,14 @@ function SidebarLink({ item, soon = false, onNavigate }: { item: NavItem; soon?:
       to={item.to}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `kp-sidebar-link group flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-[13px] transition-colors ${
+        `kp-sidebar-link group flex min-h-[38px] items-center gap-2.5 rounded-[5px] px-3 py-1.5 text-[13px] transition-colors ${
           isActive ? 'font-semibold text-white'
           : soon ? 'text-[#aebbd0] hover:bg-sidebar-hover hover:text-white'
           : 'text-[#d0d9e7] hover:bg-sidebar-hover hover:text-white'
         }`
       }
     >
-      <span className="kp-sidebar-icon grid size-7 shrink-0 place-items-center rounded-full bg-white/5 text-[#acbdd4]"><Icon className="size-4" strokeWidth={1.8} aria-hidden="true" /></span>
+      <span className="kp-sidebar-icon grid size-6 shrink-0 place-items-center text-[#aab6c1]"><Icon className="size-4" strokeWidth={1.8} aria-hidden="true" /></span>
       <span className="flex-1 truncate">{item.label}</span>
       {soon && <span className="rounded-md border border-white/15 px-1.5 py-0.5 text-[10px] text-[#acbdd4]">Soon</span>}
     </NavLink>
@@ -55,12 +55,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </button>
         </div>
 
-        <nav aria-label="Main navigation" className="kp-navigation flex-1 space-y-6 overflow-y-auto px-2.5 py-4">
+        <nav aria-label="Main navigation" className="kp-navigation flex-1 space-y-5 overflow-y-auto px-3 py-5">
           {GROUPS.map(({ title, paths }) => {
             const visible = items.filter((item) => paths.includes(item.to))
             return visible.length ? (
               <div key={title}>
-                <p className="mb-2 px-3 text-[10px] font-medium tracking-[.13em] text-[#9baac0] uppercase">{title}</p>
+                <p className="mb-2 px-3 text-[10px] font-medium tracking-[.10em] text-[#9baac0] uppercase">{title}</p>
                 <div className="space-y-1">
                   {visible.map((item) => <SidebarLink key={item.to} item={item} onNavigate={onClose} />)}
                 </div>
@@ -68,7 +68,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             ) : null
           })}
           <div className="border-t border-sidebar-line pt-4">
-            <p className="mb-2 px-3 text-[10px] font-medium tracking-[.13em] text-[#9baac0] uppercase">Coming soon</p>
+            <p className="mb-2 px-3 text-[10px] font-medium tracking-[.10em] text-[#9baac0] uppercase">Coming soon</p>
             <div className="space-y-1">{FUTURE_NAV.map((item) => <SidebarLink key={item.to} item={item} soon onNavigate={onClose} />)}</div>
           </div>
         </nav>
