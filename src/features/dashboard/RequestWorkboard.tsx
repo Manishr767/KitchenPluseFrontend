@@ -42,23 +42,23 @@ export function RequestWorkboard() {
   const term=search.trim().toLowerCase()
   const filtered=rows.filter(r=>(filter==='all'||category(r.status)===filter)&&(!term||String(r.id).includes(term.replace(/^#/,''))||String(r.branchId)===term||branchNames.get(r.branchId)?.toLowerCase().includes(term)))
   return (
-    <Card title={branchStaff?'Your requests':'Ingredient request queue'} description={branchStaff?'Track the requests submitted by your branch.':'Select a status to see the requests that need your attention.'} padded={false}
+    <Card title={branchStaff?'Your requests':'Ingredient request queue'} description={branchStaff?'Track orders submitted by your branch.':'Review and follow ingredient requests across your locations.'} className="kp-workboard" padded={false}
       action={<Link to="/requests" className="whitespace-nowrap text-sm font-medium text-brand-600 hover:underline">Request history</Link>}>
       {requests.isLoading?<LoadingBlock/>:requests.isError?<ErrorState error={requests.error} onRetry={()=>requests.refetch()}/>:<>
-        <div className="kp-status-strip grid grid-cols-2 gap-3 p-4 sm:grid-cols-4" aria-label="Request status filters">
+        <div className="kp-status-strip kp-status-strip--queue" aria-label="Request status filters">
           {FILTERS.map(({id,label,icon:Icon,tone})=><button type="button" key={id} aria-pressed={filter===id} onClick={()=>{setFilter(id);setLimit(8)}} data-tone={tone} className="kp-status-tile min-w-0 text-left">
             <span className="kp-tile-icon"><Icon className="size-[18px]" strokeWidth={1.9} aria-hidden="true"/></span>
             <span className="kp-tile-label">{label}</span><span className="kp-tile-value tabular" key={totals[id]}>{totals[id]}</span>
           </button>)}
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-y border-gray-200 bg-[#fafbfc] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-y border-gray-200 bg-white px-4 py-2.5">
           <SearchInput value={search} onChange={v=>{setSearch(v);setLimit(8)}} placeholder="Search request or branch" label="Search request queue"/>
           {!branchStaff&&<select aria-label="Filter requests by branch" value={branchFilter} onChange={e=>{setBranchFilter(e.target.value);setLimit(8)}} className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700">
             <option value="">All branches</option>{branches.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
           </select>}
           <button type="button" onClick={()=>requests.refetch()} disabled={requests.isFetching} className="ml-auto inline-flex h-10 items-center gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 hover:bg-gray-100" aria-label="Refresh requests"><RefreshCw className={`size-4 ${requests.isFetching?'animate-spin':''}`} aria-hidden="true"/> <span className="hidden sm:inline">Refresh</span></button>
         </div>
-        {filtered.length===0?<EmptyState title="No matching requests" description={rows.length?'Change the filters to see more requests.':'New ingredient requests will appear here.'}/>:<Table>
+        {filtered.length===0?<div className="kp-queue-empty"><EmptyState title="No matching requests" description={rows.length?'Change the filters to see more requests.':'New ingredient requests will appear here.'}/></div>:<Table>
           <thead><tr><Th>Request</Th><Th>Branch</Th><Th>Items</Th><Th>Submitted</Th><Th>Status</Th><Th><span className="sr-only">Action</span></Th></tr></thead>
           <tbody>{filtered.slice(0,limit).map(row=>{
             const review=row.status==='SUBMITTED'&&['ADMIN','CENTRAL_OFFICE_STAFF'].includes(user.role)
