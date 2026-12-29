@@ -28,7 +28,7 @@ export function AppLayout() {
       <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="min-w-0 lg:pl-56">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}
               className="grid size-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 lg:hidden"><Menu className="size-5" /></button>
@@ -44,7 +44,7 @@ export function AppLayout() {
             <ProfileAvatar name={user.name} dataUrl={photo.data?.dataUrl} className="size-9 text-xs"/>
           </Link>
         </header>
-        <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1600px] px-4 py-5 outline-none sm:px-6 lg:px-5 lg:py-5">
+        <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 py-5 outline-none sm:px-6 lg:px-7 lg:py-6">
           <div className="kp-page-enter" key={pathname}><Outlet /></div>
         </main>
       </div>
