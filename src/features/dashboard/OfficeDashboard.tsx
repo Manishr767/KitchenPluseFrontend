@@ -1,5 +1,5 @@
 import { Carrot, Ruler, Store } from 'lucide-react'
-import { PageHeader } from '@/components/common/PageHeader'
+import { DashboardHeader } from './DashboardHeader'
 import { useBranches } from '@/features/branches/queries'
 import { useIngredientCount, useRecentIngredients } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
@@ -18,7 +18,7 @@ export function OfficeDashboard({ name }: { name: string }) {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${name}`} description="Branches and the ingredient catalog you can view." />
+      <DashboardHeader title={`Welcome back, ${name}`} description="Branches and the ingredient catalog you can view." />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard

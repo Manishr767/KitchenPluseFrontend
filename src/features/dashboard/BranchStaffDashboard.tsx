@@ -1,7 +1,7 @@
 import { Carrot, Ruler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/common/Card'
-import { PageHeader } from '@/components/common/PageHeader'
+import { DashboardHeader } from './DashboardHeader'
 import { LoadingBlock } from '@/components/common/Spinner'
 import { ErrorState, InlineAlert } from '@/components/common/States'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -19,7 +19,7 @@ export function BranchStaffDashboard({ user }: { user: User }) {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${user.name}`} description="Your branch and the ingredient catalog." />
+      <DashboardHeader title={`Welcome back, ${user.name}`} description="Your branch and the ingredient catalog." />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

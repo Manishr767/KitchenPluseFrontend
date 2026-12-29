@@ -5,46 +5,68 @@
 
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  /* Green operational accent */
-  --color-brand-50: #eaf6ef;
-  --color-brand-100: #d3ecdd;
-  --color-brand-200: #a8d9bc;
-  --color-brand-500: #2f9e5f;
-  --color-brand-600: #26844f;
-  --color-brand-700: #1f6a40;
-
-  /* Dark charcoal sidebar */
-  --color-sidebar: #23282c;
-  --color-sidebar-hover: #2e3439;
-  --color-sidebar-line: #363d43;
-
-  --color-page: #f3f4f6;
+  --color-brand-50: #eaf4ee;
+  --color-brand-100: #d7eadf;
+  --color-brand-200: #b3d9c4;
+  --color-brand-500: #338662;
+  --color-brand-600: #226d50;
+  --color-brand-700: #18523b;
+  --color-sidebar: #172d25;
+  --color-sidebar-hover: #294238;
+  --color-sidebar-line: #365044;
+  --color-page: #f5f6f2;
+  --color-gray-50: #f7f8f5;
+  --color-gray-100: #edf0ea;
+  --color-gray-200: #dee4dc;
+  --color-gray-300: #c5cfc6;
+  --color-gray-400: #86948a;
+  --color-gray-500: #5d6d64;
+  --color-gray-600: #485a50;
+  --color-gray-700: #34473b;
+  --color-gray-800: #26392e;
+  --color-gray-900: #17281f;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
+html, body, #root { height: 100%; }
 body {
   background: var(--color-page);
-  color: #1f2937;
+  color: #26392e;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-
-:focus-visible {
-  outline: 2px solid var(--color-brand-500);
-  outline-offset: 2px;
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 3px; }
+dialog::backdrop { background: rgb(23 45 37 / 0.55); }
+.tabular { font-variant-numeric: tabular-nums; }
+.kp-surface { box-shadow: 0 2px 5px rgb(25 45 30 / .025), 0 10px 32px rgb(25 45 30 / .025); }
+.kp-navigation { scrollbar-color: #50665b transparent; scrollbar-width: thin; }
+.kp-sidebar-link { position: relative; }
+.kp-sidebar-link[aria-current="page"]::before {
+  position: absolute; content: ""; inset: 9px auto 9px 0; width: 3px; border-radius: 3px; background: #efbc73;
 }
-
-/* Native dialog: keep the backdrop subtle */
-dialog::backdrop {
-  background: rgb(17 24 39 / 0.45);
+.kp-dashboard-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(112deg,#172d25 0%,#20513b 72%,#2c6b4d 100%);
 }
-
-.tabular {
-  font-variant-numeric: tabular-nums;
+.kp-dashboard-banner::after {
+  content: ""; pointer-events: none; position: absolute; z-index: -1;
+  right: -120px; top: -140px; width: 440px; height: 440px;
+  border: 1px solid rgb(242 220 175 / .15); border-radius: 50%;
+  box-shadow: 0 0 0 36px rgb(242 220 175 / .05), 0 0 0 78px rgb(242 220 175 / .045), 0 0 0 120px rgb(242 220 175 / .035);
+}
+.kp-login-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 96% 82%, #397255, transparent 57%), #172d25;
+}
+.kp-login-art::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; opacity: .22;
+  background-image: linear-gradient(white 1px, transparent 1px), linear-gradient(90deg,white 1px, transparent 1px);
+  background-size: 74px 74px; mask-image: linear-gradient(130deg,transparent 35%,#000);
+}
+.kp-table tbody tr:last-child td { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

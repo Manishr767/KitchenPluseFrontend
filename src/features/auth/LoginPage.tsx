@@ -1,4 +1,5 @@
-import { ChefHat, Eye, EyeOff } from 'lucide-react'
+import { Boxes, ClipboardCheck, Eye, EyeOff, Truck, Store, ArrowRight } from 'lucide-react'
+import { Brand } from '@/components/layout/Brand'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toApiError } from '@/api/errors'
@@ -47,39 +48,46 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="hidden flex-col justify-between bg-sidebar p-12 text-white lg:flex">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-brand-600">
-            <ChefHat className="size-5" aria-hidden="true" />
-          </div>
-          <span className="text-lg font-semibold tracking-tight">KitchenPulse</span>
-        </div>
-        <div className="max-w-md">
-          <h1 className="text-3xl leading-tight font-semibold tracking-tight">
-            Every branch stocked, from one place.
+    <div className="grid min-h-full lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="kp-login-art hidden flex-col justify-between p-10 text-white lg:flex xl:p-14">
+        <Brand inverse />
+        <div className="max-w-xl py-10">
+          <p className="mb-5 flex items-center gap-2 text-xs font-semibold tracking-[.16em] text-[#f0bd76] uppercase"><span className="size-2 rounded-full bg-[#f0bd76]" />Supply operations</p>
+          <h1 className="max-w-lg text-[46px] leading-[1.05] font-semibold tracking-[-.055em] xl:text-[58px]">
+            Every branch.<br/><span className="text-[#f0bd76]">One workspace.</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-gray-400">
-            KitchenPulse is the supply platform for multi-branch restaurants: one catalog of ingredients, one
-            view of every branch, and the people who keep them running.
+          <p className="mt-5 max-w-md text-[16px] leading-relaxed text-[#c9dbce]">
+            Track stock, manage ingredient requests and coordinate warehouse dispatch across your restaurant network.
           </p>
+          <div className="mt-10 max-w-lg rounded-2xl border border-white/15 bg-white/7 p-5">
+            <p className="mb-4 text-[10px] font-medium tracking-[.18em] text-[#c9dbce] uppercase">Your supply workflow</p>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { icon: Store, label: 'Branch' },
+                { icon: Boxes, label: 'Stock' },
+                { icon: ClipboardCheck, label: 'Approval' },
+                { icon: Truck, label: 'Dispatch' },
+              ].map(({ icon: Icon, label }, i) => (
+                <div key={label} className="relative min-w-0 text-center">
+                  <div className="mx-auto mb-2 grid size-12 place-items-center rounded-xl border border-white/15 bg-[#284c3b] text-[#f0bd76]"><Icon className="size-5" strokeWidth={1.7} aria-hidden="true" /></div>
+                  <p className="text-xs font-medium text-[#dce8df]">{label}</p>
+                  {i < 3 && <ArrowRight className="absolute top-[17px] -right-2 size-4 text-[#8eab98]" aria-hidden="true" />}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <p className="text-sm text-gray-500">Restaurant operations platform</p>
+        <p className="text-xs tracking-wide text-[#b8cbbd]">KitchenPulse · Restaurant operations platform</p>
       </div>
 
-      <div className="flex items-center justify-center bg-page px-4 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <ChefHat className="size-5" aria-hidden="true" />
-            </div>
-            <span className="text-lg font-semibold tracking-tight text-gray-900">KitchenPulse</span>
-          </div>
+      <div className="flex min-w-0 items-center justify-center bg-page px-4 py-12 sm:px-8">
+        <div className="kp-surface w-full max-w-md rounded-2xl border border-gray-200 bg-white px-6 py-9 sm:px-10">
+          <div className="mb-8 lg:hidden"><Brand /></div>
+          <p className="mb-2 text-[11px] font-semibold tracking-[.16em] text-brand-700 uppercase">Your workspace</p>
+          <h2 className="text-[30px] leading-tight font-semibold tracking-[-.04em] text-gray-900">Sign in</h2>
+          <p className="mt-2 text-sm leading-relaxed text-gray-500">Use the email and password for your KitchenPulse account.</p>
 
-          <h2 className="text-2xl font-semibold tracking-tight text-gray-900">Sign in</h2>
-          <p className="mt-1 text-sm text-gray-500">Use the email and password for your KitchenPulse account.</p>
-
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
             {notice && <InlineAlert tone="warning">{notice}</InlineAlert>}
             {formError && <InlineAlert>{formError}</InlineAlert>}
 
@@ -110,7 +118,7 @@ export function LoginPage() {
                 </button>
               }
             />
-            <Button type="submit" loading={submitting} className="w-full">
+            <Button type="submit" loading={submitting} className="mt-1 w-full">
               Sign in
             </Button>
           </form>

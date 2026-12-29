@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react'
 import { Card } from '@/components/common/Card'
 import { LoadingBlock } from '@/components/common/Spinner'
 import { ErrorState } from '@/components/common/States'
-import { PageHeader } from '@/components/common/PageHeader'
+import { DashboardHeader } from './DashboardHeader'
 import { useBranches } from '@/features/branches/queries'
 import { useIngredientCount, useRecentIngredients } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
@@ -31,7 +31,7 @@ export function AdminDashboard({ name }: { name: string }) {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${name}`} description="A snapshot of your branches, people and ingredient catalog." />
+      <DashboardHeader title={`Welcome back, ${name}`} description="A snapshot of your branches, people and ingredient catalog." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

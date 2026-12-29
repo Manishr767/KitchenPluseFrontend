@@ -35,7 +35,7 @@ export function Modal({
       onMouseDown={(e) => {
         if (e.target === ref.current) onClose()
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-xl border border-gray-200 bg-white p-0 shadow-xl`}
+      className={`m-auto w-[calc(100%-2rem)] ${width} overflow-hidden rounded-2xl border border-gray-200 bg-white p-0 shadow-xl`}
     >
       <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-5 py-4">
         <div>
