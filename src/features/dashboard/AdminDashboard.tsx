@@ -4,12 +4,14 @@ import { Card } from '@/components/common/Card'
 import { LoadingBlock } from '@/components/common/Spinner'
 import { ErrorState } from '@/components/common/States'
 import { DashboardHeader } from './DashboardHeader'
+import { RequestWorkboard } from './RequestWorkboard'
+import { OperationsSummary } from './OperationsSummary'
 import { useBranches } from '@/features/branches/queries'
 import { useIngredientCount, useRecentIngredients } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import { useAllUsers } from '@/features/users/queries'
 import { formatDate, roleLabel } from '@/utils/format'
-import { PendingModulesNote, SplitBar, StatCard } from './widgets'
+import { SplitBar, StatCard } from './widgets'
 import { RecentList } from './RecentList'
 // Recharts is large; load it only when the admin dashboard actually renders the chart.
 const UsersByRoleChart = lazy(() => import('./UsersByRoleChart'))
@@ -31,8 +33,14 @@ export function AdminDashboard({ name }: { name: string }) {
 
   return (
     <>
-      <DashboardHeader title={`Welcome back, ${name}`} description="A snapshot of your branches, people and ingredient catalog." />
+      <DashboardHeader title={`Welcome back, ${name}`} description="Keep track of stock, requests and the teams running your restaurants." />
 
+      <div className="mb-6"><RequestWorkboard /></div>
+      <details className="kp-disclosure mb-6">
+        <summary><span>Reports &amp; activity <small>Request trends and approval status</small></span><span className="kp-disclosure-arrow" aria-hidden="true">+</span></summary>
+        <div className="px-4 pb-4 pt-3"><OperationsSummary /></div>
+      </details>
+      <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold text-gray-700">Reference data</h2></div>
       <div className="kp-stat-grid sm:grid-cols-2 xl:grid-cols-4 rounded-lg">
         <StatCard
           label="Branches"
@@ -129,9 +137,6 @@ export function AdminDashboard({ name }: { name: string }) {
         />
       </div>
 
-      <div className="mt-6">
-        <PendingModulesNote />
-      </div>
     </>
   )
 }

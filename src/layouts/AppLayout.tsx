@@ -24,25 +24,25 @@ export function AppLayout() {
     <div className="min-h-full bg-page">
       <a href="#workspace-content" className="sr-only z-50 rounded-lg bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="min-w-0 lg:pl-64">
-        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-gray-200 bg-[#fffdf8]/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+      <div className="min-w-0 lg:pl-56">
+        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}
               className="grid size-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 lg:hidden"><Menu className="size-5" /></button>
             <div className="lg:hidden"><Brand /></div>
             <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-              <span className="text-gray-500">Operations desk</span>
+              <span className="text-gray-500">Workspace</span>
               <ChevronRight className="size-4 text-gray-400" aria-hidden="true" />
               <span className="truncate font-medium text-gray-800">{label}</span>
             </div>
           </div>
           <Link to="/profile" aria-label="Your profile" className="flex shrink-0 items-center gap-2 rounded-lg p-1.5 hover:bg-gray-50">
             <span className="hidden text-right sm:block"><span className="block max-w-40 truncate text-sm font-semibold text-gray-800">{user.name}</span><span className="block text-[11px] text-gray-500">{roleLabel(user.role)}</span></span>
-            <span className="grid size-9 place-items-center rounded-lg bg-[#211c19] text-white"><UserRound className="size-4" aria-hidden="true" /></span>
+            <span className="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700"><UserRound className="size-4" aria-hidden="true" /></span>
           </Link>
         </header>
-        <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1536px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
-          <Outlet />
+        <main id="workspace-content" tabIndex={-1} className="mx-auto max-w-[1600px] px-4 py-5 outline-none sm:px-6 lg:px-5 lg:py-5">
+          <div className="kp-page-enter" key={pathname}><Outlet /></div>
         </main>
       </div>
     </div>
