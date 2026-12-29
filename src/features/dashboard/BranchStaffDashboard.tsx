@@ -2,6 +2,7 @@ import { Carrot, Ruler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/common/Card'
 import { DashboardHeader } from './DashboardHeader'
+import { RequestWorkboard } from './RequestWorkboard'
 import { LoadingBlock } from '@/components/common/Spinner'
 import { ErrorState, InlineAlert } from '@/components/common/States'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -9,7 +10,7 @@ import { useBranch } from '@/features/branches/queries'
 import { useIngredientCount } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import type { User } from '@/types'
-import { PendingModulesNote, StatCard } from './widgets'
+import { StatCard } from './widgets'
 
 export function BranchStaffDashboard({ user }: { user: User }) {
   const branch = useBranch(user.branchId)
@@ -21,6 +22,7 @@ export function BranchStaffDashboard({ user }: { user: User }) {
     <>
       <DashboardHeader title={`Welcome back, ${user.name}`} description="Your branch and the ingredient catalog." />
 
+      <div className="mb-5"><RequestWorkboard /></div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card
@@ -71,9 +73,6 @@ export function BranchStaffDashboard({ user }: { user: User }) {
             derived
           />
         </div>
-      </div>
-      <div className="mt-6">
-        <PendingModulesNote />
       </div>
     </>
   )

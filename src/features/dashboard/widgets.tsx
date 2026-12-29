@@ -1,4 +1,4 @@
-import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Spinner } from '@/components/common/Spinner'
@@ -24,19 +24,19 @@ export function StatCard({
   error?: boolean
 }) {
   const body = (
-    <div className="kp-stat flex h-full min-w-0 flex-col border border-gray-200 bg-white p-5 transition-colors">
+    <div className="kp-stat flex h-full min-w-0 flex-col border border-gray-200 bg-white p-4 transition-colors">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-gray-600">{label}</p>
-        <div className="flex size-9 items-center justify-center border border-gray-200 bg-gray-50 text-gray-700">
+        <div className="flex size-7 items-center justify-center text-gray-500">
           <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
         </div>
       </div>
-      <p className="tabular mt-4 text-[42px] leading-none font-semibold tracking-[-.07em] text-gray-900">
+      <p className="tabular mt-2 text-[28px] leading-none font-semibold tracking-tight text-gray-900">
         {loading ? <Spinner className="size-6 text-gray-300" /> : error ? '–' : value}
       </p>
-      <div className="mt-3 flex min-h-5 flex-wrap items-center gap-2 text-xs text-gray-500">
+      <div className="mt-2 flex min-h-4 flex-wrap items-center gap-2 text-xs text-gray-500">
         {error ? <span className="text-red-600">Couldn’t load</span> : footnote}
-        {to && <ArrowUpRight className="ml-auto size-3.5 text-gray-400 group-hover:text-brand-700" aria-hidden="true" />}
+        {to && <ChevronRight className="ml-auto size-3.5 text-gray-400 group-hover:text-brand-700" aria-hidden="true" />}
         {derived && !loading && !error && (
           <span
             className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"
@@ -82,7 +82,7 @@ export function SplitBar({
         </span>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-gray-100"
+        className="h-2 overflow-hidden rounded-full bg-gray-100"
         role="img"
         aria-label={`${label}: ${active} active of ${total}`}
       >

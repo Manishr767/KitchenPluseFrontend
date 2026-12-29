@@ -1,11 +1,12 @@
 import { Carrot, Ruler, Store } from 'lucide-react'
 import { DashboardHeader } from './DashboardHeader'
+import { RequestWorkboard } from './RequestWorkboard'
 import { useBranches } from '@/features/branches/queries'
 import { useIngredientCount, useRecentIngredients } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import { formatDate } from '@/utils/format'
 import { RecentList } from './RecentList'
-import { PendingModulesNote, StatCard } from './widgets'
+import { StatCard } from './widgets'
 
 /** CENTRAL_OFFICE_STAFF and WAREHOUSE_MANAGER: read access to branches, ingredients and units. */
 export function OfficeDashboard({ name }: { name: string }) {
@@ -20,6 +21,8 @@ export function OfficeDashboard({ name }: { name: string }) {
     <>
       <DashboardHeader title={`Welcome back, ${name}`} description="Branches and the ingredient catalog you can view." />
 
+      <div className="mb-5"><RequestWorkboard /></div>
+      <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold text-gray-700">Reference data</h2></div>
       <div className="kp-stat-grid sm:grid-cols-3 rounded-lg">
         <StatCard
           label="Branches"
@@ -82,9 +85,6 @@ export function OfficeDashboard({ name }: { name: string }) {
             to: `/ingredients/${i.id}`,
           }))}
         />
-      </div>
-      <div className="mt-6">
-        <PendingModulesNote />
       </div>
     </>
   )
