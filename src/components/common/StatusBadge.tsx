@@ -1,7 +1,7 @@
 export function StatusBadge({ active }: { active: boolean }) {
   return active ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-      <span className="size-1.5 rounded-full bg-brand-500" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e7f3e8] px-2.5 py-0.5 text-xs font-medium text-[#216040]">
+      <span className="size-1.5 rounded-full bg-[#e7f3e8]0" aria-hidden="true" />
       Active
     </span>
   ) : (

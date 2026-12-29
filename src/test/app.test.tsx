@@ -226,6 +226,33 @@ describe('role-based navigation', () => {
   })
 })
 
+describe('redesigned workspace', () => {
+  it.each([
+    ['token-1', 'View inventory', '/inventory'],
+    ['token-2', 'Count stock', '/stock-counting'],
+    ['token-3', 'Review requests', '/approvals'],
+    ['token-4', 'Open warehouse', '/warehouse'],
+    ['token-5', 'View ingredients', '/ingredients'],
+  ])('shows the appropriate dashboard action for %s', async (token, label, destination) => {
+    saveSession(token, 600)
+    renderApp('/dashboard')
+    const action = await screen.findByRole('link', { name: label })
+    expect(action.getAttribute('href')).toBe(destination)
+  })
+
+  it('opens and closes the responsive navigation using Escape', async () => {
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    const menu = await screen.findByRole('button', { name: 'Open menu' })
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+    await user.click(menu)
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
+    await user.keyboard('{Escape}')
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
 describe('data comes from the API', () => {
   it('admin dashboard counts come from the API responses', async () => {
     saveSession('token-1', 600)
