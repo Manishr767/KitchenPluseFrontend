@@ -1,4 +1,8 @@
 import { useMemo, useState } from 'react'
+import { Layers3 } from 'lucide-react'
+import { ApprovalBadge } from '@/components/common/ApprovalBadge'
+import { APPROVAL_STATES } from '@/components/common/approvalStates'
+import type { IngredientRequest } from '@/api/ingredient-requests.api'
 import { errorMessage } from '@/api/errors'
 import { listIngredients } from '@/api/ingredients.api'
 import { Button } from '@/components/common/Button'
@@ -14,6 +18,7 @@ export function ApprovalsPage() {
   const [quantities, setQuantities] = useState<Record<string, string>>({})
   const [notes, setNotes] = useState<Record<number, string>>({})
   const requests = useIngredientRequests()
+  const [filter,setFilter] = useState<'all'|IngredientRequest['status']>('all')
   const review = useReviewIngredientRequest()
   const ingredients = useQuery({
     queryKey: ['approvals', 'active-ingredients'],
@@ -30,6 +35,13 @@ export function ApprovalsPage() {
   const ingredientById = useMemo(() => new Map((ingredients.data ?? []).map((item) => [item.id, item])), [ingredients.data])
   const pending = (requests.data ?? []).filter((request) => request.status === 'SUBMITTED')
   const reviewed = (requests.data ?? []).filter((request) => ['APPROVED', 'PARTIALLY_APPROVED', 'REJECTED'].includes(request.status))
+
+  const statusTabs = [
+    {id:'all' as const,label:'All requests',tone:'indigo',icon:Layers3},
+    ...(['SUBMITTED','APPROVED','PARTIALLY_APPROVED','REJECTED'] as const).map(id=>({id,...APPROVAL_STATES[id]})),
+  ]
+  const shownPending=filter==='all'||filter==='SUBMITTED'
+  const shownReviewed=filter==='all'?reviewed:reviewed.filter(r=>r.status===filter)
 
   function valueFor(requestId: number, ingredientId: number, requested: number) {
     return quantities[`${requestId}:${ingredientId}`] ?? String(requested)
@@ -57,10 +69,14 @@ export function ApprovalsPage() {
       <PageHeader title="Approvals" description="Review ingredient requests submitted by branches and approve the quantities the warehouse should prepare." />
       {requests.isLoading || ingredients.isLoading ? <Card><p className="text-sm text-gray-500">Loading requests…</p></Card> : requests.isError ? <Card><p className="text-sm text-red-700">{errorMessage(requests.error)}</p><Button className="mt-3" variant="secondary" onClick={() => requests.refetch()}>Try again</Button></Card> : ingredients.isError ? <Card><p className="text-sm text-red-700">{errorMessage(ingredients.error)}</p><Button className="mt-3" variant="secondary" onClick={() => ingredients.refetch()}>Try again</Button></Card> : (
         <>
-          <div className="mb-5 grid gap-4 sm:grid-cols-2"><Card><p className="text-sm text-gray-500">Awaiting review</p><p className="mt-1 text-2xl font-semibold text-gray-900">{pending.length}</p></Card><Card><p className="text-sm text-gray-500">Reviewed requests</p><p className="mt-1 text-2xl font-semibold text-gray-900">{reviewed.length}</p></Card></div>
-          <div className="space-y-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5" aria-label="Filter approval statuses">
+            {statusTabs.map(({id,label,tone,icon:Icon})=><button key={id} aria-pressed={filter===id} data-tone={tone} type="button" onClick={()=>setFilter(id)} className="kp-status-tile text-left">
+              <span className="kp-tile-icon"><Icon size={18}/></span><span className="kp-tile-label">{label}</span><span className="kp-tile-value">{id==='all'?pending.length+reviewed.length:id==='SUBMITTED'?pending.length:reviewed.filter(r=>r.status===id).length}</span>
+            </button>)}
+          </div>
+          {shownPending&&<div className="space-y-4">
             {pending.length === 0 ? <Card title="Review queue"><p className="text-sm text-gray-600">There are no submitted requests waiting for review.</p></Card> : pending.map((request) => (
-              <Card key={request.id} title={`Request #${request.id} · Branch #${request.branchId}`} description={`Submitted ${request.submittedAt ? formatDateTime(request.submittedAt) : '—'}`}>
+              <Card key={request.id} title={`Request #${request.id} · Branch #${request.branchId}`} description={`Submitted ${request.submittedAt ? formatDateTime(request.submittedAt) : '—'}`} action={<ApprovalBadge status={request.status}/>}>
                 <div className="space-y-3">
                   {request.items.map((item) => {
                     const ingredient = ingredientById.get(item.ingredientId)
@@ -71,8 +87,9 @@ export function ApprovalsPage() {
                 </div>
               </Card>
             ))}
-          </div>
-          {reviewed.length > 0 && <div className="mt-7"><h2 className="mb-3 text-lg font-semibold text-gray-900">Review history</h2><div className="overflow-x-auto rounded-xl border border-gray-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase text-gray-500"><tr><th className="px-4 py-3">Request</th><th className="px-4 py-3">Branch</th><th className="px-4 py-3">Reviewed</th><th className="px-4 py-3">Result</th><th className="px-4 py-3">Note</th></tr></thead><tbody className="divide-y divide-gray-100">{reviewed.map((request) => <tr key={request.id}><td className="px-4 py-3 font-medium">#{request.id}</td><td className="px-4 py-3">#{request.branchId}</td><td className="px-4 py-3">{request.reviewedAt ? formatDateTime(request.reviewedAt) : '—'}</td><td className="px-4 py-3">{request.status.replaceAll('_', ' ')}</td><td className="px-4 py-3">{request.reviewNote ?? '—'}</td></tr>)}</tbody></table></div></div>}
+          </div>}
+          {shownReviewed.length === 0 && !shownPending && <Card><p className="text-sm text-gray-500">No requests match this status yet.</p></Card>}
+          {shownReviewed.length > 0 && <div className="mt-7"><h2 className="mb-3 text-lg font-semibold text-gray-900">Review history</h2><div className="overflow-x-auto rounded-xl border border-gray-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase text-gray-500"><tr><th className="px-4 py-3">Request</th><th className="px-4 py-3">Branch</th><th className="px-4 py-3">Reviewed</th><th className="px-4 py-3">Result</th><th className="px-4 py-3">Note</th></tr></thead><tbody className="divide-y divide-gray-100">{shownReviewed.map((request) => <tr key={request.id}><td className="px-4 py-3 font-medium">#{request.id}</td><td className="px-4 py-3">#{request.branchId}</td><td className="px-4 py-3">{request.reviewedAt ? formatDateTime(request.reviewedAt) : '—'}</td><td className="px-4 py-3"><ApprovalBadge status={request.status}/></td><td className="px-4 py-3">{request.reviewNote ?? '—'}</td></tr>)}</tbody></table></div></div>}
         </>
       )}
     </div>

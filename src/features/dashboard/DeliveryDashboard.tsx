@@ -1,11 +1,11 @@
 import { Carrot, Ruler } from 'lucide-react'
 import { Card } from '@/components/common/Card'
-import { PageHeader } from '@/components/common/PageHeader'
+import { DashboardHeader } from './DashboardHeader'
 import { useIngredientCount } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import type { User } from '@/types'
 import { roleLabel } from '@/utils/format'
-import { PendingModulesNote, StatCard } from './widgets'
+import { StatCard } from './widgets'
 
 export function DeliveryDashboard({ user }: { user: User }) {
   const ingredientsAll = useIngredientCount()
@@ -14,8 +14,8 @@ export function DeliveryDashboard({ user }: { user: User }) {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${user.name}`} description="The ingredient catalog you can view." />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <DashboardHeader title={`Welcome back, ${user.name}`} description="The ingredient catalog you can view." />
+      <div className="kp-stat-grid sm:grid-cols-3 rounded-lg">
         <Card title="Your account">
           <p className="text-sm font-medium text-gray-900">{user.name}</p>
           <p className="text-sm text-gray-500">{user.email}</p>
@@ -39,9 +39,6 @@ export function DeliveryDashboard({ user }: { user: User }) {
           error={units.isError}
           derived
         />
-      </div>
-      <div className="mt-6">
-        <PendingModulesNote />
       </div>
     </>
   )

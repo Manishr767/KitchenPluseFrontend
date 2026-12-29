@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/errors'
 import { ToastProvider } from '@/components/common/Toast'
 import { AuthProvider } from '@/features/auth/AuthProvider'
@@ -169,7 +169,7 @@ describe('role-based navigation', () => {
     saveSession('token-2', 600)
     renderApp('/deliveries')
     expect(await screen.findByText('Coming Soon – Backend Integration Pending')).toBeTruthy()
-    expect(state.calls.filter((c) => c.url !== '/api/users/me')).toHaveLength(0)
+    expect(state.calls.filter((c) => c.url !== '/api/users/me' && c.url !== '/api/users/me/photo')).toHaveLength(0)
   })
 
   it('allows Central Office and Admin to access approvals but blocks other roles', async () => {
@@ -196,7 +196,7 @@ describe('role-based navigation', () => {
     await user.click(screen.getByRole('button', { name: 'Submit review' }))
     await waitFor(() => expect(state.calls.some((call) => call.method === 'POST' && call.url === '/api/ingredient-requests/1/review')).toBe(true))
     expect(state.calls.find((call) => call.method === 'POST' && call.url === '/api/ingredient-requests/1/review')?.body).toEqual({ items: [{ ingredientId: 1, approvedQuantity: 8 }], reviewNote: 'Only 8 kg available today' })
-    expect(await screen.findByText('PARTIALLY APPROVED')).toBeTruthy()
+    expect(await screen.findByText('Partially approved', {selector:'.kp-approval-badge'})).toBeTruthy()
   })
 
   it('warehouse manager can dispatch prepared quantities for an approved request', async () => {
@@ -223,6 +223,126 @@ describe('role-based navigation', () => {
     renderApp('/stock-counting')
     expect(await screen.findByRole('heading', { name: 'You don’t have access to this page' })).toBeTruthy()
     expect(state.calls.some((call) => call.url === '/api/ingredients' || call.url === '/api/inventory')).toBe(false)
+  })
+})
+
+describe('redesigned workspace', () => {
+  it.each([
+    ['token-1', 'View inventory', '/inventory'],
+    ['token-2', 'Count stock', '/stock-counting'],
+    ['token-3', 'Review requests', '/approvals'],
+    ['token-4', 'Open warehouse', '/warehouse'],
+    ['token-5', 'View ingredients', '/ingredients'],
+  ])('shows the appropriate dashboard action for %s', async (token, label, destination) => {
+    saveSession(token, 600)
+    renderApp('/dashboard')
+    const action = await screen.findByRole('link', { name: label })
+    expect(action.getAttribute('href')).toBe(destination)
+  })
+
+  it('request queue filters live response rows by status, search and branch', async () => {
+    state.ingredientRequests.push({...state.ingredientRequests[0], id:2, branchId:2, status:'APPROVED'})
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    expect(await screen.findByText('REQ-0001')).toBeTruthy()
+    expect(screen.getByText('REQ-0002')).toBeTruthy()
+    await user.click(screen.getByRole('button', {name:/Awaiting review/}))
+    expect(screen.queryByText('REQ-0002')).toBeNull()
+    await user.click(screen.getByRole('button', {name:/All requests/}))
+    await user.selectOptions(screen.getByLabelText('Filter requests by branch'),'2')
+    expect(screen.queryByText('REQ-0001')).toBeNull()
+    expect(screen.getByText('REQ-0002')).toBeTruthy()
+    await user.type(screen.getByLabelText('Search request queue'),'nonexistent')
+    expect(screen.getByText('No matching requests')).toBeTruthy()
+  })
+
+  it('branch dashboard never lists other branches or their requests', async () => {
+    state.ingredientRequests.push({...state.ingredientRequests[0], id:2, branchId:2})
+    saveSession('token-2', 600)
+    renderApp('/dashboard')
+    expect(await screen.findByText('REQ-0001')).toBeTruthy()
+    expect(screen.queryByText('REQ-0002')).toBeNull()
+    expect(screen.queryByLabelText('Filter requests by branch')).toBeNull()
+    expect(state.calls.some(c=>c.url==='/api/branches')).toBe(false)
+  })
+
+  it('purchasing overview offers real date-range filters', async () => {
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    await user.click(await screen.findByText('Reports & activity'))
+    const overview = await screen.findByRole('region', {name:'Purchasing overview'})
+    const sevenDays = within(overview).getByRole('button', {name:'Last 7 days'})
+    await user.click(sevenDays)
+    expect(sevenDays.getAttribute('aria-pressed')).toBe('true')
+    expect(within(overview).getByRole('button', {name:'All time'}).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('delivery dashboard never requests operations data outside its role', async () => {
+    saveSession('token-5', 600)
+    renderApp('/dashboard')
+    expect(await screen.findByRole('heading',{name:'Welcome back, Dee Driver'})).toBeTruthy()
+    expect(state.calls.some(c=>c.url==='/api/ingredient-requests')).toBe(false)
+  })
+
+  it('opens and closes the responsive navigation using Escape', async () => {
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    const menu = await screen.findByRole('button', { name: 'Open menu' })
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+    await user.click(menu)
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
+    await user.keyboard('{Escape}')
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('profile photos and approval statuses', () => {
+  it('loads the current user photo, removes it, and preserves security settings', async () => {
+    state.profilePhotos[2]='data:image/jpeg;base64,AAAA'
+    state.profilePhotos[3]='data:image/jpeg;base64,BBBB'
+    saveSession('token-2',600)
+    renderApp('/profile')
+    const user=userEvent.setup()
+    expect(await screen.findByRole('heading',{name:'Sam Staff'})).toBeTruthy()
+    const remove=await screen.findByRole('button',{name:'Remove photo'})
+    await user.click(remove)
+    await waitFor(()=>expect(state.profilePhotos[2]).toBeUndefined())
+    expect(state.profilePhotos[3]).toBe('data:image/jpeg;base64,BBBB')
+    expect(state.calls.some(c=>c.url==='/api/users/me/photo' && c.method==='DELETE' && c.auth==='Bearer token-2')).toBe(true)
+    await user.click(screen.getByRole('button',{name:'Account security'}))
+    expect(screen.getByLabelText('Current password')).toBeTruthy()
+  })
+  it('previews a selected image and saves it only after explicit confirmation', async () => {
+    const bitmap={width:100,height:100,close:vi.fn()}
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap))
+    const canvas=vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({fillRect:vi.fn(),drawImage:vi.fn()} as unknown as CanvasRenderingContext2D)
+    const url=vi.spyOn(HTMLCanvasElement.prototype,'toDataURL').mockReturnValue('data:image/jpeg;base64,AAAA')
+    try {
+      saveSession('token-1',600)
+      renderApp('/profile')
+      const user=userEvent.setup()
+      const file=await screen.findByLabelText('Profile photo file')
+      await user.upload(file,new File(['photo'],'photo.png',{type:'image/png'}))
+      const save=await screen.findByRole('button',{name:'Save photo'})
+      expect(state.profilePhotos[1]).toBeUndefined()
+      await user.click(save)
+      await waitFor(()=>expect(state.profilePhotos[1]).toBe('data:image/jpeg;base64,AAAA'))
+      expect(bitmap.close).toHaveBeenCalled()
+    } finally {canvas.mockRestore();url.mockRestore();vi.unstubAllGlobals()}
+  })
+  it('filters approval records by status', async () => {
+    state.ingredientRequests.push({...state.ingredientRequests[0],id:2,status:'APPROVED'})
+    saveSession('token-3',600)
+    renderApp('/approvals')
+    const user=userEvent.setup()
+    await user.click(await screen.findByRole('button',{name:/^Approved/}))
+    expect(screen.queryByText('Request #1 · Branch #1')).toBeNull()
+    expect(screen.getByText('Approved',{selector:'.kp-approval-badge'})).toBeTruthy()
+    await user.click(screen.getByRole('button',{name:/^Awaiting review/}))
+    expect(screen.getByText('Request #1 · Branch #1')).toBeTruthy()
   })
 })
 

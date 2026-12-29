@@ -28,12 +28,12 @@ export function Button({
   type = 'button',
   ...rest
 }: Props) {
-  const sizing = size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-sm'
+  const sizing = size === 'sm' ? 'h-8 px-3 text-sm' : 'min-h-10 px-4 py-2 text-sm'
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed ${sizing} ${VARIANTS[variant]} ${className}`}
       {...rest}
     >
       {loading ? <Spinner /> : icon}

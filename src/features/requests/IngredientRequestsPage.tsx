@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { errorMessage } from '@/api/errors'
 import { listIngredients } from '@/api/ingredients.api'
 import { Button } from '@/components/common/Button'
+import { ApprovalBadge } from '@/components/common/ApprovalBadge'
 import { Card } from '@/components/common/Card'
 import { PageHeader } from '@/components/common/PageHeader'
 import { useToast } from '@/components/common/useToast'
@@ -87,7 +88,7 @@ export function IngredientRequestsPage() {
           <Card title="Request history"><p className="text-sm text-gray-600">No ingredient requests have been submitted yet.</p></Card>
         ) : (
           <Card title="Request history" description="Requests are submitted to Central Office for review." padded={false}>
-            <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th className="px-5 py-3 font-medium">Request</th><th className="px-5 py-3 font-medium">Branch</th><th className="px-5 py-3 font-medium">Items</th><th className="px-5 py-3 font-medium">Submitted</th><th className="px-5 py-3 font-medium">Status</th></tr></thead><tbody className="divide-y divide-gray-100">{requests.data?.map((request) => <tr key={request.id}><td className="px-5 py-4 font-medium text-gray-900">#{request.id}</td><td className="px-5 py-4 text-gray-700">{request.branchId}</td><td className="px-5 py-4 text-gray-700"><div className="space-y-1">{request.items.map((item) => <p key={item.id}>{ingredientById.get(item.ingredientId)?.name ?? `Ingredient #${item.ingredientId}`} — {item.requestedQuantity} {ingredientById.get(item.ingredientId)?.stockUnit.symbol ?? ''}</p>)}</div></td><td className="px-5 py-4 text-gray-600">{request.submittedAt ? formatDateTime(request.submittedAt) : 'Not submitted'}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${request.status === 'SUBMITTED' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>{request.status}</span></td></tr>)}</tbody></table></div>
+            <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th className="px-5 py-3 font-medium">Request</th><th className="px-5 py-3 font-medium">Branch</th><th className="px-5 py-3 font-medium">Items</th><th className="px-5 py-3 font-medium">Submitted</th><th className="px-5 py-3 font-medium">Status</th></tr></thead><tbody className="divide-y divide-gray-100">{requests.data?.map((request) => <tr key={request.id}><td className="px-5 py-4 font-medium text-gray-900">#{request.id}</td><td className="px-5 py-4 text-gray-700">{request.branchId}</td><td className="px-5 py-4 text-gray-700"><div className="space-y-1">{request.items.map((item) => <p key={item.id}>{ingredientById.get(item.ingredientId)?.name ?? `Ingredient #${item.ingredientId}`} — {item.requestedQuantity} {ingredientById.get(item.ingredientId)?.stockUnit.symbol ?? ''}</p>)}</div></td><td className="px-5 py-4 text-gray-600">{request.submittedAt ? formatDateTime(request.submittedAt) : 'Not submitted'}</td><td className="px-5 py-4"><ApprovalBadge status={request.status}/></td></tr>)}</tbody></table></div>
           </Card>
         )}
       </div>

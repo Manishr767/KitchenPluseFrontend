@@ -1,7 +1,9 @@
 import { Carrot, Ruler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/common/Card'
-import { PageHeader } from '@/components/common/PageHeader'
+import { DashboardHeader } from './DashboardHeader'
+import { RequestWorkboard } from './RequestWorkboard'
+import { OperationsSummary } from './OperationsSummary'
 import { LoadingBlock } from '@/components/common/Spinner'
 import { ErrorState, InlineAlert } from '@/components/common/States'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -9,7 +11,7 @@ import { useBranch } from '@/features/branches/queries'
 import { useIngredientCount } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import type { User } from '@/types'
-import { PendingModulesNote, StatCard } from './widgets'
+import { StatCard } from './widgets'
 
 export function BranchStaffDashboard({ user }: { user: User }) {
   const branch = useBranch(user.branchId)
@@ -19,8 +21,13 @@ export function BranchStaffDashboard({ user }: { user: User }) {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${user.name}`} description="Your branch and the ingredient catalog." />
+      <DashboardHeader title={`Welcome back, ${user.name}`} description="Count stock, request supplies and track what your branch needs." />
 
+      <div className="mb-6"><RequestWorkboard /></div>
+      <details className="kp-disclosure mb-6">
+        <summary><span>Reports &amp; activity <small>Request trends and approval status</small></span><span className="kp-disclosure-arrow" aria-hidden="true">+</span></summary>
+        <div className="px-4 pb-4 pt-3"><OperationsSummary /></div>
+      </details>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card
@@ -71,9 +78,6 @@ export function BranchStaffDashboard({ user }: { user: User }) {
             derived
           />
         </div>
-      </div>
-      <div className="mt-6">
-        <PendingModulesNote />
       </div>
     </>
   )
