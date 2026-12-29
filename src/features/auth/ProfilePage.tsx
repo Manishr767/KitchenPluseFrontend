@@ -104,8 +104,8 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title="My profile" description="Manage your employee identity and account." />
-      <section className="kp-profile-card kp-surface mb-5 overflow-hidden rounded-2xl border border-gray-200 bg-white">
-        <div className="kp-profile-cover" aria-hidden="true"><span>KitchenPulse</span><div className="kp-cover-lines"/></div>
+      <section className="kp-profile-card kp-surface mb-5 overflow-hidden rounded-lg border border-gray-200 bg-white">
+        <div className="kp-profile-cover" aria-hidden="true"><span className="kp-cover-label"><small>EMPLOYEE DIRECTORY</small>KitchenPulse</span></div>
         <div className="relative px-5 pb-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="relative -mt-14">
@@ -117,7 +117,7 @@ export function ProfilePage() {
           <h2 className="mt-4 text-3xl font-semibold tracking-tight text-gray-900">{user.name}</h2>
           <p className="mt-1 text-base font-medium text-gray-600">{roleLabel(user.role)} · KitchenPulse</p>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500"><span><MapPin size={15} className="mr-1 inline"/>{branchName}</span><span><CalendarDays size={15} className="mr-1 inline"/>Member since {formatDateTime(user.createdAt)}</span></p>
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-gray-100 pt-4">
+          <div className="mt-5 flex flex-wrap gap-1 border-t border-gray-200 pt-1">
             <button className="kp-profile-tab" type="button" aria-pressed={tab==='overview'} onClick={()=>setTab('overview')}>Overview</button>
             <button className="kp-profile-tab" type="button" aria-pressed={tab==='security'} onClick={()=>setTab('security')}>Account security</button>
           </div>
