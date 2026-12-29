@@ -115,3 +115,6 @@ dialog[open] {animation:kp-panel-appear 180ms ease-out both;}
 .kp-approval-badge[data-tone=slate]{--tint:#eef1f5;--ink:#56677e;--edge:#77869c}
 @media(max-width:640px){.kp-profile-cover{height:112px}.kp-profile-cover>span{font-size:21px;right:16px;bottom:19px}.kp-profile-large{width:100px;height:100px;font-size:30px}}
 
+
+/* Balanced request tabs in narrow workspaces (including desktop split view). */
+@media(max-width:760px){.kp-status-strip--queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.kp-status-strip--queue .kp-status-tile{justify-content:flex-start;min-width:0;border-top:1px solid transparent}.kp-status-strip--queue .kp-tile-value{margin-left:auto}.kp-status-strip--queue .kp-tile-label{white-space:normal}}
