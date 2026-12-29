@@ -5,7 +5,7 @@ import { useIngredientCount } from '@/features/ingredients/queries'
 import { useUnits } from '@/features/units/queries'
 import type { User } from '@/types'
 import { roleLabel } from '@/utils/format'
-import { PendingModulesNote, StatCard } from './widgets'
+import { StatCard } from './widgets'
 
 export function DeliveryDashboard({ user }: { user: User }) {
   const ingredientsAll = useIngredientCount()
@@ -39,9 +39,6 @@ export function DeliveryDashboard({ user }: { user: User }) {
           error={units.isError}
           derived
         />
-      </div>
-      <div className="mt-6">
-        <PendingModulesNote />
       </div>
     </>
   )

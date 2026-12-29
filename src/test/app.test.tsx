@@ -240,6 +240,51 @@ describe('redesigned workspace', () => {
     expect(action.getAttribute('href')).toBe(destination)
   })
 
+  it('request queue filters live response rows by status, search and branch', async () => {
+    state.ingredientRequests.push({...state.ingredientRequests[0], id:2, branchId:2, status:'APPROVED'})
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    expect(await screen.findByText('REQ-0001')).toBeTruthy()
+    expect(screen.getByText('REQ-0002')).toBeTruthy()
+    await user.click(screen.getByRole('button', {name:/Awaiting review/}))
+    expect(screen.queryByText('REQ-0002')).toBeNull()
+    await user.click(screen.getByRole('button', {name:/All requests/}))
+    await user.selectOptions(screen.getByLabelText('Filter requests by branch'),'2')
+    expect(screen.queryByText('REQ-0001')).toBeNull()
+    expect(screen.getByText('REQ-0002')).toBeTruthy()
+    await user.type(screen.getByLabelText('Search request queue'),'nonexistent')
+    expect(screen.getByText('No matching requests')).toBeTruthy()
+  })
+
+  it('branch dashboard never lists other branches or their requests', async () => {
+    state.ingredientRequests.push({...state.ingredientRequests[0], id:2, branchId:2})
+    saveSession('token-2', 600)
+    renderApp('/dashboard')
+    expect(await screen.findByText('REQ-0001')).toBeTruthy()
+    expect(screen.queryByText('REQ-0002')).toBeNull()
+    expect(screen.queryByLabelText('Filter requests by branch')).toBeNull()
+    expect(state.calls.some(c=>c.url==='/api/branches')).toBe(false)
+  })
+
+  it('purchasing overview offers real date-range filters', async () => {
+    saveSession('token-1', 600)
+    renderApp('/dashboard')
+    const user = userEvent.setup()
+    const overview = await screen.findByRole('region', {name:'Purchasing overview'})
+    const sevenDays = within(overview).getByRole('button', {name:'Last 7 days'})
+    await user.click(sevenDays)
+    expect(sevenDays.getAttribute('aria-pressed')).toBe('true')
+    expect(within(overview).getByRole('button', {name:'All time'}).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('delivery dashboard never requests operations data outside its role', async () => {
+    saveSession('token-5', 600)
+    renderApp('/dashboard')
+    expect(await screen.findByRole('heading',{name:'Welcome back, Dee Driver'})).toBeTruthy()
+    expect(state.calls.some(c=>c.url==='/api/ingredient-requests')).toBe(false)
+  })
+
   it('opens and closes the responsive navigation using Escape', async () => {
     saveSession('token-1', 600)
     renderApp('/dashboard')

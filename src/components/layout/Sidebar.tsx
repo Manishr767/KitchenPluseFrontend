@@ -18,16 +18,16 @@ function SidebarLink({ item, soon = false, onNavigate }: { item: NavItem; soon?:
       to={item.to}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `kp-sidebar-link group flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-[14px] transition-colors ${
-          isActive ? 'font-semibold text-white'
+        `kp-sidebar-link group flex min-h-9 items-center gap-3 rounded-md px-3 py-2 text-[13px] transition-colors ${
+          isActive ? 'font-semibold text-brand-700'
           : soon ? 'text-gray-500 hover:bg-sidebar-hover hover:text-gray-900'
           : 'text-gray-700 hover:bg-sidebar-hover hover:text-gray-900'
         }`
       }
     >
-      <Icon className="size-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+      <span className="kp-sidebar-icon grid size-7 shrink-0 place-items-center rounded-full bg-[#edf1ef] text-gray-600"><Icon className="size-4" strokeWidth={1.8} aria-hidden="true" /></span>
       <span className="flex-1 truncate">{item.label}</span>
-      {soon && <span className="rounded-md border border-gray-300 px-1.5 py-0.5 text-[10px] text-gray-600">Soon</span>}
+      {soon && <span className="rounded-md border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-500">Soon</span>}
     </NavLink>
   )
 }
@@ -39,20 +39,20 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-[#211c19]/50 lg:hidden" onClick={onClose} aria-hidden="true" />}
+      {open && <div className="fixed inset-0 z-30 bg-[#172432]/50 lg:hidden" onClick={onClose} aria-hidden="true" />}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-sidebar transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-56 flex-col border-r border-sidebar-line bg-sidebar transition-transform lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-[84px] shrink-0 items-center justify-between border-b border-sidebar-line px-5">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-line px-5">
           <Brand />
-          <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-md p-1 text-gray-600 hover:bg-sidebar-hover hover:text-gray-900 lg:hidden">
+          <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-md p-1 text-gray-500 hover:bg-sidebar-hover hover:text-gray-900 lg:hidden">
             <X className="size-5" />
           </button>
         </div>
 
-        <nav aria-label="Main navigation" className="kp-navigation flex-1 space-y-5 overflow-y-auto px-3 py-5">
+        <nav aria-label="Main navigation" className="kp-navigation flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
           {GROUPS.map(({ title, paths }) => {
             const visible = items.filter((item) => paths.includes(item.to))
             return visible.length ? (
@@ -73,13 +73,13 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <div className="shrink-0 border-t border-sidebar-line p-3">
           <NavLink to="/profile" onClick={onClose} className={({ isActive }) =>
             `flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${isActive ? 'bg-sidebar-hover' : 'hover:bg-sidebar-hover'}`}>
-            <div className="grid size-9 shrink-0 place-items-center rounded-full border border-gray-300 bg-sidebar-hover text-gray-700"><UserRound className="size-4" aria-hidden="true" /></div>
+            <div className="grid size-9 shrink-0 place-items-center rounded-full border border-sidebar-line bg-sidebar-hover text-brand-700"><UserRound className="size-4" aria-hidden="true" /></div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-900">{user.name}</p>
               <p className="truncate text-xs text-gray-500">{roleLabel(user.role)}</p>
             </div>
           </NavLink>
-          <button type="button" onClick={() => logout()} className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-600 hover:bg-sidebar-hover hover:text-gray-900">
+          <button type="button" onClick={() => logout()} className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-500 hover:bg-sidebar-hover hover:text-gray-900">
             <LogOut className="size-[18px]" aria-hidden="true" /> Sign out
           </button>
         </div>
