@@ -227,6 +227,25 @@ describe('role-based navigation', () => {
 })
 
 describe('redesigned workspace', () => {
+  it('returns to the dashboard from either KitchenPulse brand link and closes the mobile menu', async () => {
+    saveSession('token-1', 600)
+    renderApp('/profile')
+    const user = userEvent.setup()
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeTruthy()
+    const logos = screen.getAllByRole('link', { name: 'KitchenPulse dashboard' })
+    expect(logos).toHaveLength(2)
+    for (const logo of logos) expect(logo.getAttribute('href')).toBe('/dashboard')
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(screen.getByRole('button', { name: 'Open menu' }).getAttribute('aria-expanded')).toBe('true')
+    await user.click(logos[0])
+    expect(await screen.findByRole('heading', { name: 'Welcome back, Ada Admin' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Open menu' }).getAttribute('aria-expanded')).toBe('false')
+    await user.click(screen.getByRole('link', { name: 'Your profile' }))
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeTruthy()
+    await user.click(screen.getAllByRole('link', { name: 'KitchenPulse dashboard' })[1])
+    expect(await screen.findByRole('heading', { name: 'Welcome back, Ada Admin' })).toBeTruthy()
+  })
+
   it.each([
     ['token-1', 'View inventory', '/inventory'],
     ['token-2', 'Count stock', '/stock-counting'],

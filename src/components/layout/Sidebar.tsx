@@ -49,7 +49,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         }`}
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-line px-5">
-          <Brand inverse />
+          <Brand inverse dashboard onNavigate={onClose} />
           <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-md p-1 text-[#abb9cf] hover:bg-sidebar-hover hover:text-white lg:hidden">
             <X className="size-5" />
           </button>
