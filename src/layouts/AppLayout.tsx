@@ -32,7 +32,7 @@ export function AppLayout() {
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}
               className="grid size-10 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 lg:hidden"><Menu className="size-5" /></button>
-            <div className="lg:hidden"><Brand /></div>
+            <div className="lg:hidden"><Brand dashboard /></div>
             <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
               <span className="text-gray-500">Workspace</span>
               <ChevronRight className="size-4 text-gray-400" aria-hidden="true" />
